@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiación de Cuerpo Negro - Simulador Interactivo ENSM</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. ESTILOS BASE Y VARIABLES (DISEÑO PREMIUM OSCURO)
+           ========================================================================== */
+        :root {
+            --bg-deep: #03010b;
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0d0a28 0%, #03010b 100%);
+            --card-bg: rgba(14, 11, 37, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a3b2c6;
+            --text-muted: #64748b;
+            
+            /* Colores de Espectro / Neón */
+            --neon-red: #ff1e56;
+            --neon-orange: #ffac41;
+            --neon-yellow: #ffeb3b;
+            --neon-blue: #00e5ff;
+            --neon-violet: #bd00ff;
+            --neon-green: #39ff14;
+            
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+            --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            padding-top: 100px; /* Espacio para el header sticky */
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ==========================================================================
+           2. ENCABEZADO INSTITUCIONAL (STICKY SUPERIOR / DISEÑO GLASSMORPHIC)
+           ========================================================================== */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: rgba(8, 6, 26, 0.85);
+            border-bottom: 1px solid var(--card-border);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+            transition: var(--transition-smooth);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Logos en SVG */
+        .logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.4));
+            transition: var(--transition-smooth);
+        }
+        
+        .logo-svg:hover {
+            transform: scale(1.08) rotate(5deg);
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.7));
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            border-left: 2px solid var(--neon-blue);
+            padding-left: 12px;
+        }
+
+        .author-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            background: linear-gradient(90deg, #ffffff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .school-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1px;
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header-center h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--neon-violet), var(--neon-blue), var(--neon-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(189, 0, 255, 0.25);
+        }
+
+        .header-center p {
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            color: var(--neon-blue);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-top: -2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Botón de Reinicio Estilo Neón */
+        .btn-reset {
+            background: linear-gradient(135deg, var(--neon-red), #c20030);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(255, 30, 86, 0.35);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 30, 86, 0.55);
+            filter: brightness(1.1);
+        }
+
+        .btn-reset:active {
+            transform: translateY(1px);
+        }
+
+        .btn-reset svg {
+            transition: transform 0.5s ease;
+        }
+
+        .btn-reset:hover svg {
+            transform: rotate(-180deg);
+        }
+
+        /* Responsividad del Header */
+        @media (max-width: 900px) {
+            .sticky-header {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 20px;
+                gap: 10px;
+                position: relative;
+            }
+            body {
+                padding-top: 0;
+            }
+            .header-center h1 {
+                font-size: 1.3rem;
+            }
+            .author-info {
+                padding-left: 8px;
+            }
+            .author-name {
+                font-size: 0.85rem;
+            }
+            .school-name {
+                font-size: 0.65rem;
+            }
+            .logo-svg {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        /* ==========================================================================
+           3. DISEÑO DE TARJETAS (GLASSMORPHISM)
+           ========================================================================== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-smooth);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-red), var(--neon-orange), var(--neon-yellow), var(--neon-blue), var(--neon-violet));
+            opacity: 0.8;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .card-title span.icon {
+            font-size: 1.4rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+
+        /* ==========================================================================
+           4. CUADRÍCULA DEL SIMULADOR PRINCIPAL
+           ========================================================================== */
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 960px) {
+            .simulator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Controles de Temperatura */
+        .control-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .temp-display {
+            font-family: var(--font-mono);
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.35);
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+        }
+
+        .temp-display span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Slider Personalizado */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: #110e2f;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition-smooth);
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 18px var(--neon-blue);
+            transition: transform 0.1s ease, background-color 0.2s;
+            border: 2px solid #08061a;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background: var(--neon-blue);
+        }
+
+        .range-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 18px var(--neon-blue);
+            border: 2px solid #08061a;
+            transition: transform 0.1s ease, background-color 0.2s;
+        }
+
+        .range-slider::-moz-range-thumb:hover {
+            transform: scale(1.25);
+            background: var(--neon-blue);
+        }
+
+        .slider-ticks {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 3px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-weight: 500;
+        }
+
+        /* Botones de Preajustes */
+        .presets-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            padding: 8px 6px;
+            font-family: var(--font-main);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+
+        .preset-btn:hover {
+            background: rgba(0, 229, 255, 0.08);
+            border-color: var(--neon-blue);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .preset-btn.active {
+            background: rgba(0, 229, 255, 0.15);
+            border-color: var(--neon-blue);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+        }
+
+        /* Visualización de Datos Clave */
+        .temp-info-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .info-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 10px 14px;
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+        
+        .info-pill:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .info-pill-title {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .info-pill-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff;
+            font-family: var(--font-mono);
+        }
+
+        /* Representación de la Esfera de Radiación */
+        .chamber-container {
+            background: radial-gradient(circle at center, #0e0a29 0%, #020108 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        .blackbody-sphere {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #111;
+            transition: width 0.15s ease, height 0.15s ease, background 0.1s, box-shadow 0.1s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .blackbody-sphere::after {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 8%;
+            width: 84%;
+            height: 84%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.45) 0%, rgba(0, 0, 0, 0) 70%);
+            pointer-events: none;
+        }
+
+        .chamber-label {
+            position: absolute;
+            bottom: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        /* Panel de Ondas Senoidales */
+        .wave-panel {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .wave-canvas-container {
+            width: 100%;
+            height: 70px;
+            position: relative;
+            background: #010006;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .wave-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .wave-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           5. GRÁFICA DE PLANCK EN TIEMPO REAL
+           ========================================================================== */
+        .graph-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .graph-canvas-wrapper {
+            background: #010006;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            position: relative;
+            flex-grow: 1;
+            min-height: 400px;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.95);
+            overflow: hidden;
+        }
+
+        .graph-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .graph-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toggles-left {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-btn:hover {
+            border-color: var(--neon-blue);
+            color: #ffffff;
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .toggle-btn.active {
+            background: rgba(0, 229, 255, 0.12);
+            border-color: var(--neon-blue);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+        }
+
+        .toggle-btn.active.classical {
+            background: rgba(255, 30, 86, 0.12);
+            border-color: var(--neon-red);
+            box-shadow: 0 0 12px rgba(255, 30, 86, 0.3);
+        }
+
+        /* ==========================================================================
+           6. PESTAÑAS PEDAGÓGICAS INTERACTIVAS (6 PUNTOS CLAVE)
+           ========================================================================== */
+        .pedagogical-section {
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+        }
+
+        .tabs-header::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .tabs-header::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        .tab-btn {
+            background: rgba(10, 8, 30, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-smooth);
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            border-color: var(--neon-blue);
+            background: rgba(0, 229, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: #ffffff;
+            border-color: var(--neon-violet);
+            box-shadow: 0 0 15px rgba(189, 0, 255, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-text {
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .explanation-text strong {
+            color: #ffffff;
+        }
+
+        .concept-highlight {
+            background: rgba(0, 229, 255, 0.04);
+            border-left: 4px solid var(--neon-blue);
+            padding: 16px 20px;
+            border-radius: 0 14px 14px 0;
+            margin: 20px 0;
+        }
+
+        .concept-highlight.violet {
+            background: rgba(189, 0, 255, 0.04);
+            border-left-color: var(--neon-violet);
+        }
+
+        .concept-highlight.yellow {
+            background: rgba(255, 235, 59, 0.04);
+            border-left-color: var(--neon-yellow);
+        }
+
+        .concept-highlight.red {
+            background: rgba(255, 30, 86, 0.04);
+            border-left-color: var(--neon-red);
+        }
+
+        .concept-highlight p {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        /* Simuladores Embebidos en Tabs */
+        .tab-simulators-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            margin-top: 15px;
+            align-items: center;
+        }
+
+        @media (max-width: 840px) {
+            .tab-simulators-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-box {
+            background: #010006;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .sim-canvas {
+            width: 100%;
+            height: 210px;
+            background: #000000;
+            border-radius: 10px;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .sim-btn {
+            background: linear-gradient(135deg, var(--neon-blue), #00b0ff);
+            color: #03010b;
+            font-weight: 800;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sim-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.55);
+        }
+
+        .sim-btn:active {
+            transform: scale(0.98);
+        }
+
+        .sim-status-text {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            margin-top: 12px;
+            color: var(--neon-yellow);
+            text-align: center;
+            min-height: 40px;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+        /* ==========================================================================
+           7. CUESTIONARIO EVALUATIVO INTERACTIVO (QUIZ)
+           ========================================================================== */
+        .quiz-section {
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quiz-question {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 22px;
+            transition: var(--transition-smooth);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #ffffff;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .question-text span.q-num {
+            color: var(--neon-blue);
+            font-family: var(--font-mono);
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-size: 0.92rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+        }
+
+        .option-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(4px);
+            color: #ffffff;
+        }
+
+        /* Estados del Quiz */
+        .option-item.correct {
+            background: rgba(57, 255, 20, 0.12) !important;
+            border-color: var(--neon-green) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        .option-item.incorrect {
+            background: rgba(255, 30, 86, 0.12) !important;
+            border-color: var(--neon-red) !important;
+            color: #ffffff !important;
+        }
+
+        .option-item.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .option-item.disabled.correct, 
+        .option-item.disabled.incorrect {
+            opacity: 1;
+        }
+
+        .feedback-message {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: none;
+            animation: slideUp 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .feedback-message.correct {
+            display: block;
+            background: rgba(57, 255, 20, 0.06);
+            border: 1px solid rgba(57, 255, 20, 0.15);
+            color: var(--neon-green);
+        }
+
+        .feedback-message.incorrect {
+            display: block;
+            background: rgba(255, 30, 86, 0.06);
+            border: 1px solid rgba(255, 30, 86, 0.15);
+            color: #ff5252;
+        }
+
+        /* Caja de Resultados y Puntuación */
+        .quiz-summary-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 229, 255, 0.04);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-display {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .score-display span {
+            color: var(--neon-yellow);
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+        }
+
+        .encouragement-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .badge-noble {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            color: #000000;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 10px rgba(255,215,0,0.4);
+        }
+
+        .btn-restart-quiz {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-restart-quiz:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #ffffff;
+        }
+
+        /* ==========================================================================
+           8. FOOTER / PIE DE PÁGINA
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-highlight {
+            color: var(--neon-blue);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado Sticky Institucional -->
+    <header class="sticky-header">
+        <div class="header-left">
+            <!-- Escudo ENSM SVG -->
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="15" y="10" width="70" height="80" rx="35" fill="rgba(8,6,26,0.6)" stroke="#00e5ff" stroke-width="4"/>
+                <path d="M50 20 L75 40 L75 70 C75 80 50 85 50 85 C50 85 25 80 25 70 L25 40 Z" fill="#120e2e" stroke="#bd00ff" stroke-width="3"/>
+                <!-- Antorcha (Conocimiento) -->
+                <path d="M50 65 L50 48" stroke="#ffeb3b" stroke-width="5" stroke-linecap="round"/>
+                <path d="M44 46 C44 46 47 40 50 40 C53 40 56 46 56 46 C56 46 53 47 50 47 C47 47 44 46 44 46 Z" fill="#ff1e56"/>
+                <path d="M47 43 C47 43 49 35 50 35 C51 35 53 43 53 43 Z" fill="#ffac41"/>
+                <!-- Estrellas -->
+                <circle cx="37" cy="40" r="2" fill="#fff"/>
+                <circle cx="63" cy="40" r="2" fill="#fff"/>
+                <circle cx="50" cy="27" r="2" fill="#fff"/>
+            </svg>
+
+            <!-- Átomo de Física SVG -->
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="8" fill="#ff1e56"/>
+                <!-- Órbita 1 -->
+                <ellipse cx="50" cy="50" rx="36" ry="12" transform="rotate(30 50 50)" stroke="#00e5ff" stroke-width="2"/>
+                <circle cx="22" cy="34" r="3" fill="#00e5ff" />
+                <!-- Órbita 2 -->
+                <ellipse cx="50" cy="50" rx="36" ry="12" transform="rotate(-30 50 50)" stroke="#bd00ff" stroke-width="2"/>
+                <circle cx="78" cy="34" r="3" fill="#bd00ff" />
+                <!-- Órbita 3 -->
+                <ellipse cx="50" cy="50" rx="36" ry="12" transform="rotate(90 50 50)" stroke="#ffeb3b" stroke-width="2"/>
+                <circle cx="50" cy="86" r="3" fill="#ffeb3b" />
+            </svg>
+
+            <div class="author-info">
+                <span class="author-name">Pérez Rodríguez Nefertari Lizbeth</span>
+                <span class="school-name">Escuela Normal Superior de México</span>
+            </div>
+        </div>
+        
+        <div class="header-center">
+            <h1>Radiación de Cuerpo Negro</h1>
+            <p>Física Moderna y Cuántica • Simulador</p>
+        </div>
+        
+        <div class="header-right">
+            <button class="btn-reset" id="btnReset" title="Restablecer todos los parámetros">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+                Reiniciar
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- GRID DEL SIMULADOR PRINCIPAL -->
+        <div class="simulator-grid">
+            
+            <!-- Panel de Controles y Estado -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-blue)">⚡</span> Controles del Laboratorio
+                </div>
+                
+                <!-- Grupo: Temperatura -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Temperatura del Emisor (T):</span>
+                        <div class="temp-display" id="tempDisplay">3,000 <span>K</span></div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <input type="range" min="1000" max="10000" step="50" value="3000" class="range-slider" id="tempSlider">
+                        <div class="slider-ticks">
+                            <span>1,000 K (Lava)</span>
+                            <span>5,500 K (Sol)</span>
+                            <span>10,000 K (Sirio)</span>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Preajuste Rápido -->
+                    <div class="presets-container">
+                        <button class="preset-btn" data-temp="1500">Lava (1,500 K)</button>
+                        <button class="preset-btn active" data-temp="3000">Foco Inc. (3,000 K)</button>
+                        <button class="preset-btn" data-temp="5800">Nuestro Sol (5,800 K)</button>
+                        <button class="preset-btn" data-temp="9900">Estrella O (9,900 K)</button>
+                    </div>
+                    
+                    <!-- Fórmulas y valores leídos -->
+                    <div class="temp-info-box">
+                        <div class="info-pill">
+                            <div class="info-pill-title">Temperatura en °C</div>
+                            <div class="info-pill-value" id="tempCelsius">2,727 °C</div>
+                        </div>
+                        <div class="info-pill">
+                            <div class="info-pill-title">Pico de Emisión (λ<sub>pico</sub>)</div>
+                            <div class="info-pill-value" id="peakWavelength">966 nm (Infrarrojo)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aspecto del Cuerpo Negro -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Cuerpo Negro Emitiendo Luz:</span>
+                    </div>
+                    <div class="chamber-container">
+                        <div class="blackbody-sphere" id="blackbodySphere"></div>
+                        <div class="chamber-label" id="colorText">Rojo Opaco / Infrarrojo</div>
+                    </div>
+                </div>
+
+                <!-- Onda Electromagnética Emitida -->
+                <div class="wave-panel">
+                    <div class="control-label">
+                        <span>Onda Electromagnética Predominante:</span>
+                    </div>
+                    <div class="wave-canvas-container">
+                        <canvas class="wave-canvas" id="waveCanvas"></canvas>
+                    </div>
+                    <div class="wave-info">
+                        <span id="waveType" style="color: var(--neon-red)">Infrarrojo</span>
+                        <span id="waveFrequency">Baja Energía / Frecuencia</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de la Gráfica Planck -->
+            <div class="card">
+                <div class="graph-container">
+                    <div class="card-title">
+                        <span class="icon" style="color: var(--neon-violet)">📊</span> Curva de Radiación (Espectro de Planck)
+                    </div>
+                    
+                    <!-- Canvas de la curva -->
+                    <div class="graph-canvas-wrapper" id="graphWrapper">
+                        <canvas class="graph-canvas" id="graphCanvas"></canvas>
+                    </div>
+                    
+                    <!-- Toggles de Gráfica -->
+                    <div class="graph-controls">
+                        <div class="toggles-left">
+                            <button class="toggle-btn active" id="toggleScale" title="Fijar escala para Stefan-Boltzmann o auto para Wien">
+                                🔒 Escala Fija (Ver E ∝ T⁴)
+                            </button>
+                            <button class="toggle-btn" id="toggleClassical" title="Mostrar la predicción fallida de Rayleigh-Jeans">
+                                💥 Mostrar Física Clásica (Catástrofe)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIONES PEDAGÓGICAS (6 PUNTOS CLAVE) -->
+        <div class="pedagogical-section">
+            <!-- Encabezados de Pestañas -->
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('tab1')">1. Absorbedor y Emisor</button>
+                <button class="tab-btn" onclick="switchTab('tab2')">2. Color y Brillo</button>
+                <button class="tab-btn" onclick="switchTab('tab3')">3. Ley de Wien</button>
+                <button class="tab-btn" onclick="switchTab('tab4')">4. Ley Stefan-Boltzmann</button>
+                <button class="tab-btn" onclick="switchTab('tab5')">5. Catástrofe Ultravioleta</button>
+                <button class="tab-btn" onclick="switchTab('tab6')">6. Cuantos y Planck</button>
+            </div>
+
+            <!-- Tab 1: Absorbedor y Emisor -->
+            <div class="card tab-content active" id="tab1">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-blue)">🕳️</span> 1. Absorbedor y Emisor Perfecto
+                </div>
+                <div class="tab-simulators-grid">
+                    <div>
+                        <p class="explanation-text">
+                            Imagina un material mágico que no refleja absolutamente nada de luz: ni luz solar, ni de focos, ni rebotes. Toda luz que incide sobre él queda atrapada. A un objeto ideal con esta propiedad se le llama <strong>Cuerpo Negro</strong>. Dado que no refleja luz, si está frío se ve perfectamente negro.
+                        </p>
+                        <p class="explanation-text">
+                            Pero en física existe la <strong>Ley de Kirchhoff</strong>: ¡un absorbedor perfecto también tiene que ser un <strong>emisor perfecto</strong>! 
+                        </p>
+                        <div class="concept-highlight">
+                            <p>
+                                <strong>Equilibrio Térmico:</strong> Cuando un cuerpo negro se calienta, comienza a irradiar energía (luz) de la manera más eficiente que permite la naturaleza. La cantidad de energía y los colores que emite <em>dependen exclusivamente de su temperatura</em>, sin importar de qué material esté fabricado.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Simulador de Cavidad -->
+                    <div class="sim-box">
+                        <h4 style="margin-bottom:8px;font-size:0.95rem;color:var(--neon-blue)">Simulador de Cavidad</h4>
+                        <canvas class="sim-canvas" id="cavityCanvas"></canvas>
+                        <button class="sim-btn" id="shootPhotonBtn">Disparar Fotón</button>
+                        <div class="sim-status-text" id="cavityStatus">El fotón entrará por el pequeño orificio y quedará atrapado, rebotando en las paredes.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Color y Brillo -->
+            <div class="card tab-content" id="tab2">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-orange)">🔥</span> 2. La Temperatura Dicta el Color y el Brillo
+                </div>
+                <p class="explanation-text">
+                    ¿Te has fijado que cuando se calienta el metal en una fragua, primero empieza a brillar con un color rojo opaco, luego naranja, amarillo y finalmente un blanco resplandeciente? Esto ocurre porque la **temperatura determina la energía de las ondas de luz** que emite.
+                </p>
+                <p class="explanation-text">
+                    A diferencia de un láser que emite un único color puro, un cuerpo caliente emite un **espectro continuo** (una mezcla de todos los colores posibles a la vez, incluyendo luz que no podemos ver). 
+                </p>
+                <div class="concept-highlight yellow">
+                    <p>
+                        Al calentarse el objeto, el brillo aumenta con gran velocidad y la mezcla de longitudes de onda cambia, modificando el color resultante. En nuestro simulador, observa cómo al deslizar la temperatura hacia arriba la esfera cambia visualmente: de negro absoluto a un rojo sutil, pasando por naranja, amarillo, blanco puro y finalmente azul brillante (temperaturas estelares extremadamente energéticas).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 3: Ley de Wien -->
+            <div class="card tab-content" id="tab3">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-yellow)">🌌</span> 3. Ley de Desplazamiento de Wien
+                </div>
+                <p class="explanation-text">
+                    Formulada por Wilhelm Wien, esta ley describe de forma matemática cómo cambia el color principal del cuerpo negro: <strong>a mayor temperatura, el pico máximo de emisión se desplaza hacia longitudes de onda más cortas</strong> (ondas de mayor energía y frecuencia).
+                </p>
+                <p class="explanation-text">
+                    La fórmula matemática es muy simple de comprender:
+                </p>
+                <div style="font-family: var(--font-mono); text-align: center; font-size: 1.5rem; margin: 15px 0; color: var(--neon-yellow); text-shadow: 0 0 10px rgba(255,235,59,0.3)">
+                    λ<sub>pico</sub> = b / T
+                </div>
+                <p class="explanation-text">
+                    Donde <strong>λ<sub>pico</sub></strong> es la longitud de onda del color dominante, <strong>T</strong> es la temperatura en Kelvin y <strong>b</strong> es una constante de la naturaleza. Esto explica por qué en astrofísica sabemos la temperatura de estrellas a billones de kilómetros:
+                </p>
+                <div class="concept-highlight yellow">
+                    <p>
+                        • Las estrellas "frías" como <em>Betelgeuse</em> (~3,000 K) emiten su pico en el infrarrojo/rojo.<br>
+                        • Las estrellas intermedias como nuestro <em>Sol</em> (~5,800 K) tienen su pico en el amarillo-verde.<br>
+                        • Las estrellas jóvenes y calientes como <em>Sirio</em> o <em>Rigel</em> (~10,000 K) tienen su pico en el azul-ultravioleta.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 4: Ley de Stefan-Boltzmann -->
+            <div class="card tab-content" id="tab4">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-red)">🌡️</span> 4. Ley de Stefan-Boltzmann
+                </div>
+                <p class="explanation-text">
+                    Esta ley describe la **energía total** (o potencia total de brillo) que irradia un cuerpo negro. Nos dice que la energía total emitida por segundo por unidad de área es directamente proporcional a la **cuarta potencia de su temperatura absoluta**:
+                </p>
+                <div style="font-family: var(--font-mono); text-align: center; font-size: 1.5rem; margin: 15px 0; color: var(--neon-red); text-shadow: 0 0 10px rgba(255,30,86,0.3)">
+                    E ∝ T⁴
+                </div>
+                <p class="explanation-text">
+                    Para un estudiante de secundaria, esto puede sonar abstracto, pero se entiende con una analogía muy sencilla:
+                </p>
+                <div class="concept-highlight red">
+                    <p>
+                        <strong>La analogía de la cuarta potencia:</strong> Si duplicamos la temperatura de un objeto caliente (por ejemplo, pasamos de 2,000 K a 4,000 K), la energía que emite no se duplica, ni se triplica... ¡se multiplica por **16 veces** (\(2 \times 2 \times 2 \times 2 = 16\))! Si triplicamos la temperatura, la energía emitida aumenta **81 veces**. Por eso, en la gráfica superior, cuando usas la <strong>Escala Fija</strong> y subes la temperatura, el pico de la curva crece de forma tan explosiva.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 5: La Catástrofe Ultravioleta -->
+            <div class="card tab-content" id="tab5">
+                <div class="card-title">
+                    <span class="icon" style="color: #ff5252">💥</span> 5. La Catástrofe Ultravioleta
+                </div>
+                <p class="explanation-text">
+                    A finales del siglo XIX, los físicos aplicaron las leyes tradicionales de la termodinámica y el electromagnetismo (la Física Clásica) para deducir la curva de radiación. Los científicos Lord Rayleigh y Sir James Jeans formularon una predicción que decía que a longitudes de onda más y más cortas (como el ultravioleta, rayos X y rayos gamma), los átomos emitirían energía con una potencia que tendería al **infinito**.
+                </p>
+                <p class="explanation-text">
+                    De acuerdo con la física clásica, cualquier cuerpo templado (como una taza de té caliente o el cuerpo humano) debería liberar de inmediato cantidades mortales de radiación ultravioleta y rayos gamma, destruyendo todo a su paso.
+                </p>
+                <div class="concept-highlight red">
+                    <p>
+                        A esta contradicción total entre la teoría matemática y la realidad experimental (donde la curva baja a cero en el ultravioleta) se le conoció como la <strong>Catástrofe Ultravioleta</strong>. Para ver este fallo catastrófico en el simulador, activa el botón <strong>"Mostrar Física Clásica"</strong>. Observarás cómo la curva punteada roja sube al infinito, alejándose por completo de la curva experimental blanca.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 6: Cuantos y Planck -->
+            <div class="card tab-content" id="tab6">
+                <div class="card-title">
+                    <span class="icon" style="color: var(--neon-violet)">🔮</span> 6. Max Planck y los Cuantos de Energía
+                </div>
+                <div class="tab-simulators-grid">
+                    <div>
+                        <p class="explanation-text">
+                            En el año 1900, el físico alemán <strong>Max Planck</strong> dio con la solución a este enigma con una propuesta audaz: la luz y la energía no se emiten ni se absorben de forma continua e infinita, sino en **pequeños paquetes cerrados** a los que llamó <strong>"cuantos"</strong> (hoy conocidos como <strong>fotones</strong>).
+                        </p>
+                        <p class="explanation-text">
+                            La energía de cada paquete se calcula multiplicando su frecuencia por una constante:
+                        </p>
+                        <div style="font-family: var(--font-mono); text-align: center; font-size: 1.5rem; margin: 10px 0; color: var(--neon-violet); text-shadow: 0 0 10px rgba(189,0,255,0.3)">
+                            E = h · f
+                        </div>
+                        <p class="explanation-text">
+                            Donde <strong>h</strong> es la constante de Planck (un número pequeñísimo) y <strong>f</strong> es la frecuencia. Como las ondas de luz ultravioleta tienen una frecuencia muy alta, su "cuanto" de energía es extremadamente caro de producir. A temperaturas normales, los átomos simplemente no tienen suficiente energía para fabricar fotones tan costosos. ¡De esta forma se evitó la catástrofe y nació la <strong>Física Cuántica</strong>!
+                        </p>
+                    </div>
+                    
+                    <!-- Simulador de Osciladores -->
+                    <div class="sim-box">
+                        <h4 style="margin-bottom:8px;font-size:0.95rem;color:var(--neon-yellow)">Osciladores Atómicos</h4>
+                        <canvas class="sim-canvas" id="oscillatorCanvas"></canvas>
+                        <div class="sim-status-text" id="oscillatorStatus">Los átomos vibran como resortes. Sube la temperatura principal y verás cómo su agitación y color (energía) aumentan drásticamente.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUESTIONARIO EVALUATIVO INTERACTIVO -->
+        <div class="card quiz-section">
+            <div class="card-title">
+                <span class="icon" style="color: var(--neon-yellow)">📝</span> Cuestionario Cuántico: ¡Ponte a Prueba!
+            </div>
+            
+            <div class="quiz-container" id="quizContainer">
+                <!-- Pregunta 1 -->
+                <div class="quiz-question" data-q="1">
+                    <div class="question-text">
+                        <span class="q-num">1.</span> Si calientas un cuerpo negro hasta 9,000 K, ¿hacia dónde se desplaza el pico de la radiación?
+                    </div>
+                    <ul class="options-list">
+                        <li class="option-item" onclick="selectOption(1, 0, false)">
+                            <span>a) Hacia la derecha (longitudes de onda más largas, como el infrarrojo).</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(1, 1, true)">
+                            <span>b) Hacia la izquierda (longitudes de onda más cortas, como el ultravioleta y azul).</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(1, 2, false)">
+                            <span>c) Permanece exactamente en la misma posición de longitud de onda.</span>
+                        </li>
+                    </ul>
+                    <div class="feedback-message" id="ans-1"></div>
+                </div>
+
+                <!-- Pregunta 2 -->
+                <div class="quiz-question" data-q="2">
+                    <div class="question-text">
+                        <span class="q-num">2.</span> Según la ley de Kirchhoff y el concepto de cuerpo negro, ¿por qué emite luz al calentarse?
+                    </div>
+                    <ul class="options-list">
+                        <li class="option-item" onclick="selectOption(2, 0, false)">
+                            <span>a) Porque refleja la luz del sol como un espejo ideal.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(2, 1, false)">
+                            <span>b) Porque tiene colorantes químicos en su interior que cambian de color.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(2, 2, true)">
+                            <span>c) Porque un absorbedor perfecto de energía también debe ser un emisor perfecto de radiación.</span>
+                        </li>
+                    </ul>
+                    <div class="feedback-message" id="ans-2"></div>
+                </div>
+
+                <!-- Pregunta 3 -->
+                <div class="quiz-question" data-q="3">
+                    <div class="question-text">
+                        <span class="q-num">3.</span> Usando la ley de Stefan-Boltzmann (E ∝ T⁴): Si duplicas la temperatura de una estrella, ¿cuánta más energía emite?
+                    </div>
+                    <ul class="options-list">
+                        <li class="option-item" onclick="selectOption(3, 0, false)">
+                            <span>a) El doble de energía.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(3, 1, true)">
+                            <span>b) 16 veces más energía.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(3, 2, false)">
+                            <span>c) 4 veces más energía.</span>
+                        </li>
+                    </ul>
+                    <div class="feedback-message" id="ans-3"></div>
+                </div>
+
+                <!-- Pregunta 4 -->
+                <div class="quiz-question" data-q="4">
+                    <div class="question-text">
+                        <span class="q-num">4.</span> ¿Cuál era el grave problema de la física clásica conocido como "Catástrofe Ultravioleta"?
+                    </div>
+                    <ul class="options-list">
+                        <li class="option-item" onclick="selectOption(4, 0, true)">
+                            <span>a) Predecir que a longitudes de onda cortas la energía emitida sería infinita.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(4, 1, false)">
+                            <span>b) Que la luz visible quemaría los ojos de los científicos en el laboratorio.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(4, 2, false)">
+                            <span>c) Que los cuerpos negros se enfriaban instantáneamente a 0 Kelvin.</span>
+                        </li>
+                    </ul>
+                    <div class="feedback-message" id="ans-4"></div>
+                </div>
+
+                <!-- Pregunta 5 -->
+                <div class="quiz-question" data-q="5">
+                    <div class="question-text">
+                        <span class="q-num">5.</span> ¿Qué idea revolucionaria propuso Max Planck para solucionar la catástrofe del ultravioleta?
+                    </div>
+                    <ul class="options-list">
+                        <li class="option-item" onclick="selectOption(5, 0, false)">
+                            <span>a) Que la radiación no existe en la vida real.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(5, 1, true)">
+                            <span>b) Que la energía de la luz se emite en paquetes indivisibles llamados cuantos.</span>
+                        </li>
+                        <li class="option-item" onclick="selectOption(5, 2, false)">
+                            <span>c) Que los átomos dejan de vibrar cuando reciben energía.</span>
+                        </li>
+                    </ul>
+                    <div class="feedback-message" id="ans-5"></div>
+                </div>
+            </div>
+
+            <!-- Caja de Progreso y Puntos del Quiz -->
+            <div class="quiz-summary-box">
+                <div class="score-display">
+                    Aciertos: <span id="quizScore">0</span> de 5 correctas
+                </div>
+                <div class="encouragement-text" id="quizEncouragement">
+                    Responde todas las preguntas para ver tu evaluación final.
+                </div>
+                <button class="btn-restart-quiz" onclick="restartQuiz()">Reiniciar Quiz</button>
+            </div>
+        </div>
+
+        <!-- Footer / Pie de página -->
+        <footer>
+            <div>
+                Simulador Científico Pedagógico de Física Moderna • Proyecto Escolar
+            </div>
+            <div>
+                Diseñado por: <span class="footer-highlight">Pérez Rodríguez Nefertari Lizbeth</span>
+            </div>
+            <div>
+                Institución: <span class="footer-highlight">Escuela Normal Superior de México</span> &copy; 2026
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPTS DE LA APLICACIÓN -->
+    <script>
+        // ==========================================================================
+        // 1. CONSTANTES FÍSICAS Y CONFIGURACIONES
+        // ==========================================================================
+        const b_Wien = 2.89777e6; // Constante de Wien en nm * K
+        const C2 = 1.4388e7;     // Constante de Planck c2 en nm * K
+        
+        // --- REFERENCIAS DOM ---
+        const tempSlider = document.getElementById('tempSlider');
+        const tempDisplay = document.getElementById('tempDisplay');
+        const tempCelsius = document.getElementById('tempCelsius');
+        const peakWavelength = document.getElementById('peakWavelength');
+        const colorText = document.getElementById('colorText');
+        const blackbodySphere = document.getElementById('blackbodySphere');
+        const waveCanvas = document.getElementById('waveCanvas');
+        const waveType = document.getElementById('waveType');
+        const waveFrequency = document.getElementById('waveFrequency');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphWrapper = document.getElementById('graphWrapper');
+        const toggleScaleBtn = document.getElementById('toggleScale');
+        const toggleClassicalBtn = document.getElementById('toggleClassical');
+        const btnReset = document.getElementById('btnReset');
+        const shootPhotonBtn = document.getElementById('shootPhotonBtn');
+        const cavityCanvas = document.getElementById('cavityCanvas');
+        const oscillatorCanvas = document.getElementById('oscillatorCanvas');
+
+        // --- ESTADO INICIAL ---
+        let T = 3000; // Kelvin
+        let isScaleFixed = true;
+        let showClassical = false;
+        let quizAnswers = { 1: null, 2: null, 3: null, 4: null, 5: null };
+        
+        // Animaciones e hilos
+        let wavePhase = 0;
+        let waveAnimId = null;
+        let cavityPhoton = null;
+        let cavityAnimId = null;
+        let oscillators = [];
+        let oscAnimId = null;
+        let oscTime = 0;
+        let timeOffset = 0;
+
+        // Contextos de Dibujo
+        let waveCtx = waveCanvas.getContext('2d');
+        let graphCtx = graphCanvas.getContext('2d');
+        let cavityCtx = cavityCanvas.getContext('2d');
+        let oscCtx = oscillatorCanvas.getContext('2d');
+
+        // ==========================================================================
+        // 2. SISTEMA DE COLORES DE EMISIÓN DE CUERPO NEGRO
+        // ==========================================================================
+        
+        // Conversión matemática de temperatura Kelvin a colores RGB en pantalla
+        function kelvinToRGB(kelvin) {
+            let r, g, b;
+            let temp = kelvin / 100;
+
+            if (temp <= 66) {
+                r = 255;
+                g = temp;
+                g = 99.4708025861 * Math.log(g) - 161.1195681661;
+                
+                if (temp <= 19) {
+                    b = 0;
+                } else {
+                    b = temp - 10;
+                    b = 138.5177312231 * Math.log(b) - 305.0447927307;
+                }
+            } else {
+                r = temp - 60;
+                r = 329.698727446 * Math.pow(r, -0.1332047592);
+                g = temp - 60;
+                g = 288.1221695283 * Math.pow(g, -0.0755148492);
+                b = 255;
+            }
+
+            // Clampear valores
+            r = Math.min(255, Math.max(0, Math.round(r)));
+            g = Math.min(255, Math.max(0, Math.round(g)));
+            b = Math.min(255, Math.max(0, Math.round(b)));
+
+            return { r, g, b, rgbStr: `rgb(${r}, ${g}, ${b})` };
+        }
+
+        // Traducir temperatura en descripciones amigables
+        function getTempDescription(kelvin) {
+            if (kelvin < 1500) return "Hierro Caliente - Rojo Oscuro";
+            if (kelvin < 2500) return "Lava Fundida - Rojo Anaranjado";
+            if (kelvin < 4000) return "Filamento de Foco Incandescente (Naranja)";
+            if (kelvin < 5500) return "Amarillo Cálido (Estrella Clase G)";
+            if (kelvin < 6500) return "Blanco Brillante (Como el Sol al mediodía)";
+            if (kelvin < 8000) return "Blanco Azulado (Estrella Clase A)";
+            if (kelvin < 9500) return "Azul Eléctrico (Estrella Clase B)";
+            return "Azul Brillante de Alta Energía (Estrella Clase O)";
+        }
+
+        // ==========================================================================
+        // 3. FÓRMULAS DE INTENSIDAD (PLANCK Y CLÁSICA)
+        // ==========================================================================
+        
+        // Ley de Radiación de Planck
+        function planckIntensity(wavelength_nm, temp_K) {
+            const expTerm = Math.exp(C2 / (wavelength_nm * temp_K));
+            if (expTerm === Infinity || isNaN(expTerm)) return 0;
+            // Retorna un valor escalado conveniente para dibujo
+            return 1e16 / (Math.pow(wavelength_nm, 5) * (expTerm - 1));
+        }
+
+        // Aproximación clásica de Rayleigh-Jeans (Fallo de la física clásica)
+        function classicalIntensity(wavelength_nm, temp_K) {
+            return (1.2e8 * temp_K) / Math.pow(wavelength_nm, 4);
+        }
+
+        // ==========================================================================
+        // 4. ACTUALIZACIÓN DEL ESTADO GENERAL Y LA ESFERA
+        // ==========================================================================
+        
+        function updateAll() {
+            // Actualizar visualizaciones numéricas
+            tempDisplay.innerHTML = `${T.toLocaleString()} <span>K</span>`;
+            tempCelsius.innerText = `${(T - 273.15).toLocaleString(undefined, {maximumFractionDigits:0})} °C`;
+
+            // Calcular pico según Ley de Wien
+            const peak_nm = b_Wien / T;
+            let peakText = "";
+
+            if (peak_nm < 380) {
+                peakText = `${Math.round(peak_nm)} nm (Ultravioleta - Invisible ⚡)`;
+                waveType.innerText = "Radiación Ultravioleta (UV)";
+                waveType.style.color = "var(--neon-violet)";
+                waveFrequency.innerText = "Frecuencia Frenética / Muy Alta Energía";
+            } else if (peak_nm <= 750) {
+                let colStr = "";
+                if (peak_nm < 430) colStr = "Violeta 💜";
+                else if (peak_nm < 480) colStr = "Azul 💙";
+                else if (peak_nm < 510) colStr = "Cian 🌐";
+                else if (peak_nm < 570) colStr = "Verde 💚";
+                else if (peak_nm < 590) colStr = "Amarillo 💛";
+                else if (peak_nm < 640) colStr = "Naranja 🧡";
+                else colStr = "Rojo ❤️";
+                
+                peakText = `${Math.round(peak_nm)} nm (${colStr})`;
+                waveType.innerText = "Luz Visible (Espectro visible)";
+                waveType.style.color = "var(--neon-blue)";
+                waveFrequency.innerText = "Frecuencia Media / Energía Moderada";
+            } else {
+                peakText = `${Math.round(peak_nm)} nm (Infrarrojo - Calor Invisible 🌡️)`;
+                waveType.innerText = "Radiación Infrarroja (Calor)";
+                waveType.style.color = "var(--neon-red)";
+                waveFrequency.innerText = "Frecuencia Lenta / Baja Energía";
+            }
+
+            peakWavelength.innerText = peakText;
+
+            // Actualizar la esfera del cuerpo negro (color y glow)
+            const color = kelvinToRGB(T);
+            colorText.innerText = getTempDescription(T);
+
+            // Tamaño dinámico basado sutilmente en la temperatura (Stefan-Boltzmann)
+            const tNorm = (T - 1000) / 9000;
+            const size = 65 + tNorm * 65; 
+            blackbodySphere.style.width = `${size}px`;
+            blackbodySphere.style.height = `${size}px`;
+
+            // Gradiente radial para simular volumen 3D emitiendo luz
+            blackbodySphere.style.background = `radial-gradient(circle at 30% 30%, #ffffff 0%, ${color.rgbStr} 40%, #050505 100%)`;
+
+            // Efecto de resplandor neón (glow) proporcional a T^4
+            const glowRadius = 15 + tNorm * 110;
+            const glowOpacity = 0.35 + tNorm * 0.65;
+            blackbodySphere.style.boxShadow = `
+                0 0 ${glowRadius / 2}px rgba(${color.r}, ${color.g}, ${color.b}, ${glowOpacity}),
+                0 0 ${glowRadius}px rgba(${color.r}, ${color.g}, ${color.b}, ${glowOpacity * 0.7}),
+                0 0 ${glowRadius * 2}px rgba(189, 0, 255, ${tNorm * 0.35})
+            `;
+
+            // Redibujar la gráfica y actualizar sliders / botones
+            drawGraph();
+            updatePresetButtons();
+        }
+
+        function updatePresetButtons() {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const bTemp = parseInt(btn.getAttribute('data-temp'));
+                // Si la temperatura es cercana al preset, lo marca activo
+                if (Math.abs(T - bTemp) < 200) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // ==========================================================================
+        // 5. ANIMACIÓN DE LA ONDA SINOIDAL
+        // ==========================================================================
+        
+        function animateWave() {
+            if (!waveCtx || waveCanvas.width === 0) return;
+
+            waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+            
+            const color = kelvinToRGB(T).rgbStr;
+            const tNorm = (T - 1000) / 9000; 
+
+            // Longitud de onda: de 220px (T baja) a 18px (T alta)
+            const wavelength = 220 - tNorm * 202; 
+            // Amplitud de la vibración: crece con la energía
+            const amplitude = 12 + tNorm * 20; 
+            // Velocidad de fase de la onda en pantalla
+            const speed = 0.03 + tNorm * 0.22;
+
+            wavePhase += speed;
+
+            waveCtx.beginPath();
+            waveCtx.strokeStyle = color;
+            waveCtx.lineWidth = 3;
+            waveCtx.shadowColor = color;
+            waveCtx.shadowBlur = 10;
+
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y = waveCanvas.height / 2 + Math.sin((x / wavelength) * 2 * Math.PI - wavePhase) * amplitude;
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.stroke();
+            waveCtx.shadowBlur = 0; // Desactivar sombras para optimizar
+
+            waveAnimId = requestAnimationFrame(animateWave);
+        }
+
+        // ==========================================================================
+        // 6. DIBUJO DE LA GRÁFICA DE PLANCK EN EL CANVAS
+        // ==========================================================================
+        
+        function drawGraph() {
+            if (!graphCtx || graphCanvas.width === 0) return;
+
+            const w = graphCanvas.width;
+            const h = graphCanvas.height;
+
+            graphCtx.clearRect(0, 0, w, h);
+
+            // Márgenes físicos del gráfico
+            const mLeft = 65;
+            const mRight = 25;
+            const mTop = 30;
+            const mBottom = 50;
+
+            const plotW = w - mLeft - mRight;
+            const plotH = h - mTop - mBottom;
+
+            // Rango del eje X (Longitud de onda: 100 nm a 3000 nm)
+            const minLam = 100;
+            const maxLam = 3000;
+
+            // Mapeo lineal de nm a coordenadas de pantalla
+            function getX(lam) {
+                return mLeft + ((lam - minLam) / (maxLam - minLam)) * plotW;
+            }
+
+            // --- A. Dibujar el espectro visible (arcoíris) y zonas ---
+            const x380 = getX(380);
+            const x750 = getX(750);
+
+            // Crear degradado lineal del espectro visible
+            const rainbow = graphCtx.createLinearGradient(x380, 0, x750, 0);
+            rainbow.addColorStop(0, 'rgba(189, 0, 255, 0.12)'); // Violeta
+            rainbow.addColorStop(0.2, 'rgba(0, 0, 255, 0.12)');   // Azul
+            rainbow.addColorStop(0.4, 'rgba(0, 255, 255, 0.12)');  // Cian
+            rainbow.addColorStop(0.55, 'rgba(0, 255, 0, 0.12)');   // Verde
+            rainbow.addColorStop(0.7, 'rgba(255, 255, 0, 0.12)');  // Amarillo
+            rainbow.addColorStop(0.85, 'rgba(255, 127, 0, 0.12)'); // Naranja
+            rainbow.addColorStop(1, 'rgba(255, 0, 0, 0.12)');     // Rojo
+
+            graphCtx.fillStyle = rainbow;
+            graphCtx.fillRect(x380, mTop, x750 - x380, plotH);
+
+            // Fondo ultravioleta y fondo infrarrojo
+            graphCtx.fillStyle = 'rgba(189, 0, 255, 0.02)';
+            graphCtx.fillRect(mLeft, mTop, x380 - mLeft, plotH);
+            
+            graphCtx.fillStyle = 'rgba(255, 30, 86, 0.02)';
+            graphCtx.fillRect(x750, mTop, getX(maxLam) - x750, plotH);
+
+            // Líneas límite de zonas
+            graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            graphCtx.lineWidth = 1.5;
+            
+            graphCtx.beginPath();
+            graphCtx.moveTo(x380, mTop);
+            graphCtx.lineTo(x380, mTop + plotH);
+            graphCtx.stroke();
+
+            graphCtx.beginPath();
+            graphCtx.moveTo(x750, mTop);
+            graphCtx.lineTo(x750, mTop + plotH);
+            graphCtx.stroke();
+
+            // Etiquetas de las zonas electromagnéticas
+            graphCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            graphCtx.font = 'bold 9px ' + getFontFamily();
+            graphCtx.textAlign = 'center';
+            graphCtx.textBaseline = 'middle';
+
+            graphCtx.fillText("ULTRAVIOLETA (UV)", getX(240), mTop + 15);
+            graphCtx.fillText("LUZ VISIBLE", (x380 + x750) / 2, mTop + 15);
+            graphCtx.fillText("INFRARROJO (IR) / CALOR", getX(1870), mTop + 15);
+
+            // --- B. Dibujar cuadricula del gráfico ---
+            graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            graphCtx.lineWidth = 1;
+            
+            // Líneas verticales de longitud de onda (cada 500 nm)
+            graphCtx.fillStyle = '#a3b2c6';
+            graphCtx.font = '9px ' + getFontMono();
+            graphCtx.textAlign = 'center';
+            graphCtx.textBaseline = 'top';
+
+            for (let l = 500; l <= maxLam; l += 500) {
+                const lx = getX(l);
+                graphCtx.beginPath();
+                graphCtx.moveTo(lx, mTop);
+                graphCtx.lineTo(lx, mTop + plotH);
+                graphCtx.stroke();
+                graphCtx.fillText(`${l}`, lx, mTop + plotH + 8);
+            }
+
+            // Etiqueta del eje X
+            graphCtx.fillStyle = '#ffffff';
+            graphCtx.font = 'bold 11px ' + getFontFamily();
+            graphCtx.fillText("Longitud de Onda λ (nanómetros)", mLeft + plotW/2, mTop + plotH + 26);
+
+            // --- C. Determinar escala vertical ( Stefan-Boltzmann ) ---
+            let yScaleFactor;
+            const currentPeakLam = b_Wien / T;
+            const currentPeakIntensity = planckIntensity(currentPeakLam, T);
+
+            if (isScaleFixed) {
+                // Calibración a 7000 Kelvin como máximo de dibujo para escala fija
+                const peakLimit = planckIntensity(b_Wien / 7000, 7000);
+                yScaleFactor = (plotH * 0.42) / peakLimit;
+            } else {
+                // Autoescala: El pico de emisión siempre ocupa el 75% del alto
+                yScaleFactor = (plotH * 0.75) / currentPeakIntensity;
+            }
+
+            function getY(intensity) {
+                return mTop + plotH - intensity * yScaleFactor;
+            }
+
+            // --- D. Dibujar la catástrofe ultravioleta (Física clásica) ---
+            if (showClassical) {
+                graphCtx.save();
+                // Recortar dibujo para que no se escape de los límites del plot
+                graphCtx.beginPath();
+                graphCtx.rect(mLeft, mTop, plotW, plotH);
+                graphCtx.clip();
+
+                graphCtx.beginPath();
+                graphCtx.strokeStyle = 'var(--neon-red)';
+                graphCtx.lineWidth = 2.5;
+                graphCtx.setLineDash([5, 5]);
+
+                for (let l = minLam; l <= maxLam; l += 15) {
+                    const intensity = classicalIntensity(l, T);
+                    const cx = getX(l);
+                    const cy = getY(intensity);
+
+                    if (l === minLam) graphCtx.moveTo(cx, cy);
+                    else graphCtx.lineTo(cx, cy);
+                }
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                // Leyenda clásica
+                graphCtx.fillStyle = 'var(--neon-red)';
+                graphCtx.font = 'bold 10px ' + getFontFamily();
+                graphCtx.textAlign = 'left';
+                graphCtx.fillText("💥 Predicción Clásica (Fórmula Rayleigh-Jeans)", mLeft + 15, mTop + 40);
+            }
+
+            // --- E. Dibujar curva real de Planck ---
+            const points = [];
+            for (let l = minLam; l <= maxLam; l += 6) {
+                const intensity = planckIntensity(l, T);
+                points.push({
+                    x: getX(l),
+                    y: Math.max(mTop - 50, Math.min(mTop + plotH, getY(intensity)))
+                });
+            }
+
+            // Crear gradiente de relleno bajo la curva
+            const fillGrad = graphCtx.createLinearGradient(0, mTop, 0, mTop + plotH);
+            const emitRGB = kelvinToRGB(T).rgbStr;
+            fillGrad.addColorStop(0, emitRGB.replace('rgb', 'rgba').replace(')', ', 0.35)'));
+            fillGrad.addColorStop(1, 'rgba(3, 1, 11, 0)');
+
+            graphCtx.beginPath();
+            graphCtx.moveTo(mLeft, mTop + plotH);
+            points.forEach(p => graphCtx.lineTo(p.x, p.y));
+            graphCtx.lineTo(getX(maxLam), mTop + plotH);
+            graphCtx.closePath();
+            graphCtx.fillStyle = fillGrad;
+            graphCtx.fill();
+
+            // Dibujar la línea de la curva
+            graphCtx.beginPath();
+            graphCtx.strokeStyle = '#ffffff';
+            graphCtx.lineWidth = 3.5;
+            points.forEach((p, idx) => {
+                if (idx === 0) graphCtx.moveTo(p.x, p.y);
+                else graphCtx.lineTo(p.x, p.y);
+            });
+            graphCtx.stroke();
+
+            // --- F. Dibujar indicador del pico de Wien ---
+            const peakX = getX(currentPeakLam);
+            const peakY = getY(currentPeakIntensity);
+
+            if (peakX >= mLeft && peakX <= mLeft + plotW && peakY >= mTop && peakY <= mTop + plotH) {
+                // Línea punteada hacia el eje X
+                graphCtx.beginPath();
+                graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                graphCtx.lineWidth = 1.5;
+                graphCtx.setLineDash([4, 4]);
+                graphCtx.moveTo(peakX, peakY);
+                graphCtx.lineTo(peakX, mTop + plotH);
+                graphCtx.stroke();
+                graphCtx.setLineDash([]); // Reset line dash
+
+                // Círculo en el pico
+                graphCtx.beginPath();
+                graphCtx.arc(peakX, peakY, 6, 0, 2 * Math.PI);
+                graphCtx.fillStyle = kelvinToRGB(T).rgbStr;
+                graphCtx.strokeStyle = '#ffffff';
+                graphCtx.lineWidth = 2.5;
+                graphCtx.fill();
+                graphCtx.stroke();
+
+                // Texto con el valor de longitud de onda
+                graphCtx.fillStyle = '#ffffff';
+                graphCtx.font = 'bold 9px ' + getFontMono();
+                graphCtx.textAlign = 'center';
+                graphCtx.fillText(`${Math.round(currentPeakLam)} nm`, peakX, Math.max(mTop + 10, peakY - 12));
+            }
+
+            // --- G. Dibujar ejes principales ---
+            graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            graphCtx.lineWidth = 2;
+
+            // Eje Y
+            graphCtx.beginPath();
+            graphCtx.moveTo(mLeft, mTop);
+            graphCtx.lineTo(mLeft, mTop + plotH);
+            graphCtx.stroke();
+
+            // Eje X
+            graphCtx.beginPath();
+            graphCtx.moveTo(mLeft, mTop + plotH);
+            graphCtx.lineTo(mLeft + plotW, mTop + plotH);
+            graphCtx.stroke();
+
+            // Texto eje Y (Intensidad)
+            graphCtx.fillStyle = '#ffffff';
+            graphCtx.font = 'bold 10px ' + getFontFamily();
+            graphCtx.save();
+            graphCtx.translate(20, mTop + plotH/2);
+            graphCtx.rotate(-Math.PI/2);
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText("Intensidad de Brillo (Energía emitida)", 0, 0);
+            graphCtx.restore();
+
+            graphCtx.fillStyle = '#a3b2c6';
+            graphCtx.font = '9px ' + getFontMono();
+            graphCtx.textAlign = 'right';
+            graphCtx.fillText("Máximo", mLeft - 8, mTop + 10);
+            graphCtx.fillText("Cero", mLeft - 8, mTop + plotH - 2);
+
+            // Escala Leyenda
+            graphCtx.fillStyle = isScaleFixed ? 'var(--neon-yellow)' : 'var(--neon-blue)';
+            graphCtx.font = 'bold 10px ' + getFontFamily();
+            graphCtx.textAlign = 'right';
+            const escText = isScaleFixed ? "ESCALA FIJA (Efecto T⁴ visible)" : "AUTOESCALA (Detalles del pico Wien)";
+            graphCtx.fillText(`Escala: ${escText}`, w - mRight, mTop - 10);
+        }
+
+        // Helpers de estilos computados
+        function getFontFamily() {
+            return getComputedStyle(document.documentElement).getPropertyValue('--font-main').trim();
+        }
+        function getFontMono() {
+            return getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim();
+        }
+
+        // ==========================================================================
+        // 7. MANEJADORES DE EVENTOS DE SIMULACIÓN Y GRÁFICO
+        // ==========================================================================
+        
+        tempSlider.addEventListener('input', (e) => {
+            T = parseInt(e.target.value);
+            updateAll();
+        });
+
+        // Eventos para botones de presets rápidos
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                T = parseInt(e.target.getAttribute('data-temp'));
+                tempSlider.value = T;
+                updateAll();
+            });
+        });
+
+        // Toggle de Escala
+        toggleScaleBtn.addEventListener('click', () => {
+            isScaleFixed = !isScaleFixed;
+            if (isScaleFixed) {
+                toggleScaleBtn.innerText = "🔒 Escala Fija (Ver E ∝ T⁴)";
+                toggleScaleBtn.classList.add('active');
+            } else {
+                toggleScaleBtn.innerText = "🔓 Escala Automática (Detalle Wien)";
+                toggleScaleBtn.classList.remove('active');
+            }
+            updateAll();
+        });
+
+        // Toggle Físicas Clásicas
+        toggleClassicalBtn.addEventListener('click', () => {
+            showClassical = !showClassical;
+            if (showClassical) {
+                toggleClassicalBtn.classList.add('active');
+                toggleClassicalBtn.classList.add('classical');
+            } else {
+                toggleClassicalBtn.classList.remove('active');
+                toggleClassicalBtn.classList.remove('classical');
+            }
+            updateAll();
+        });
+
+        // Reinicio General
+        btnReset.addEventListener('click', () => {
+            T = 3000;
+            tempSlider.value = T;
+            isScaleFixed = true;
+            showClassical = false;
+            
+            toggleScaleBtn.innerText = "🔒 Escala Fija (Ver E ∝ T⁴)";
+            toggleScaleBtn.classList.add('active');
+            
+            toggleClassicalBtn.classList.remove('active');
+            toggleClassicalBtn.classList.remove('classical');
+            
+            restartQuiz();
+            updateAll();
+        });
+
+        // ==========================================================================
+        // 8. PESTAÑAS Y SIMULADORES PEDAGÓGICOS (CAVIDAD U OSCILADORES)
+        // ==========================================================================
+        
+        function switchTab(tabId) {
+            // Desactivar botones y contenidos
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // Activar seleccionados
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Controlar animaciones internas de simuladores pedagógicos
+            if (tabId === 'tab1') {
+                startCavityAnim();
+            } else {
+                stopCavityAnim();
+            }
+
+            if (tabId === 'tab6') {
+                startOscillatorAnim();
+            } else {
+                stopOscillatorAnim();
+            }
+        }
+
+        // --- SIMULADOR DE CAVIDAD Y FOTÓN ATRAPADO (TAB 1) ---
+        class Photon {
+            constructor(x, y, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.radius = 5;
+                this.energy = 1.0;
+                this.bounces = 0;
+                this.path = [{x, y}];
+            }
+
+            update(w, h) {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Definir límites de la caja metálica interna
+                const left = 35;
+                const right = w - 35;
+                const top = 30;
+                const bottom = h - 30;
+
+                // Apertura en la pared izquierda: y entre 85 y 125
+                const holeTop = 85;
+                const holeBottom = 125;
+
+                // Rebote pared derecha
+                if (this.x + this.radius >= right) {
+                    this.x = right - this.radius;
+                    this.vx = -this.vx;
+                    this.bounce();
+                }
+
+                // Rebote pared superior
+                if (this.y - this.radius <= top) {
+                    this.y = top + this.radius;
+                    this.vy = -this.vy;
+                    this.bounce();
+                }
+
+                // Rebote pared inferior
+                if (this.y + this.radius >= bottom) {
+                    this.y = bottom - this.radius;
+                    this.vy = -this.vy;
+                    this.bounce();
+                }
+
+                // Rebote pared izquierda (con exclusión del agujero de entrada)
+                if (this.vx < 0 && this.x - this.radius <= left) {
+                    if (this.y < holeTop || this.y > holeBottom) {
+                        this.x = left + this.radius;
+                        this.vx = -this.vx;
+                        this.bounce();
+                    } else {
+                        // Si se sale de la cavidad por el agujero
+                        if (this.x + this.radius < 0) {
+                            return "escaped";
+                        }
+                    }
+                }
+
+                this.path.push({x: this.x, y: this.y});
+                if (this.energy <= 0.05) {
+                    return "absorbed";
+                }
+                return "alive";
+            }
+
+            bounce() {
+                this.bounces++;
+                // Pierde 30% de energía por rebote
+                this.energy *= 0.7; 
+            }
+
+            draw(ctx) {
+                // Dibujar rastro
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(0, 229, 255, ${0.4 * this.energy})`;
+                ctx.lineWidth = 1.5;
+                this.path.forEach((p, idx) => {
+                    if (idx === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+
+                // Dibujar esfera del fotón con glow
+                const rgbColor = kelvinToRGB(T);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(${rgbColor.r}, ${rgbColor.g}, ${rgbColor.b}, ${this.energy})`;
+                ctx.shadowColor = `rgb(${rgbColor.r}, ${rgbColor.g}, ${rgbColor.b})`;
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawCavityFrame() {
+            const w = cavityCanvas.width;
+            const h = cavityCanvas.height;
+            cavityCtx.clearRect(0, 0, w, h);
+
+            const left = 35;
+            const right = w - 35;
+            const top = 30;
+            const bottom = h - 30;
+            const holeT = 85;
+            const holeB = 125;
+
+            // Rellenar interior oscuro de la caja
+            cavityCtx.fillStyle = '#060514';
+            cavityCtx.fillRect(left, top, right - left, bottom - top);
+
+            // Dibujar paredes metálicas gruesas
+            cavityCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            cavityCtx.lineWidth = 10;
+            cavityCtx.lineCap = 'round';
+            cavityCtx.lineJoin = 'round';
+
+            // Contorno superior, derecho, inferior y parte izquierda baja
+            cavityCtx.beginPath();
+            cavityCtx.moveTo(left, top);
+            cavityCtx.lineTo(right, top);
+            cavityCtx.lineTo(right, bottom);
+            cavityCtx.lineTo(left, bottom);
+            cavityCtx.lineTo(left, holeB);
+            cavityCtx.stroke();
+
+            // Parte izquierda alta
+            cavityCtx.beginPath();
+            cavityCtx.moveTo(left, holeT);
+            cavityCtx.lineTo(left, top);
+            cavityCtx.stroke();
+
+            // Etiquetas de texto explicativas
+            cavityCtx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            cavityCtx.font = 'bold 9px ' + getFontFamily();
+            cavityCtx.textAlign = 'center';
+            cavityCtx.fillText("CAVIDAD INTERNA", w/2, top - 10);
+            cavityCtx.fillText("ENTRADA DE LUZ", left - 8, holeT - 10);
+
+            // Átomos en la pared vibrando ligeramente
+            const currentRGB = kelvinToRGB(T).rgbStr;
+            cavityCtx.fillStyle = currentRGB;
+            
+            const shake = 0.5 + ((T - 1000) / 9000) * 2;
+            timeOffset += 0.12;
+
+            cavityCtx.beginPath();
+            // Átomos arriba y abajo
+            for (let xPos = left + 15; xPos < right; xPos += 20) {
+                const dyT = Math.sin(timeOffset + xPos) * shake;
+                cavityCtx.arc(xPos, top + 3 + dyT, 2.5, 0, 2 * Math.PI);
+                const dyB = Math.sin(timeOffset - xPos) * shake;
+                cavityCtx.arc(xPos, bottom - 3 + dyB, 2.5, 0, 2 * Math.PI);
+            }
+            // Átomos derecha
+            for (let yPos = top + 15; yPos < bottom; yPos += 20) {
+                const dxR = Math.cos(timeOffset + yPos) * shake;
+                cavityCtx.arc(right - 3 + dxR, yPos, 2.5, 0, 2 * Math.PI);
+            }
+            cavityCtx.fill();
+        }
+
+        function updateCavity() {
+            drawCavityFrame();
+
+            if (cavityPhoton) {
+                const w = cavityCanvas.width;
+                const h = cavityCanvas.height;
+                const status = cavityPhoton.update(w, h);
+                cavityPhoton.draw(cavityCtx);
+
+                if (status === "escaped") {
+                    document.getElementById('cavityStatus').innerHTML = "⚡ <strong>¡Increíble!</strong> El fotón rebotó de manera afortunada y <strong>logró escapar</strong> por el orificio de entrada.";
+                    cavityPhoton = null;
+                } else if (status === "absorbed") {
+                    document.getElementById('cavityStatus').innerHTML = "☄️ <strong>¡Fotón Absorbido!</strong> Rebotó <strong>" + cavityPhoton.bounces + " veces</strong>, perdiendo calor en la cavidad hasta disiparse.";
+                    cavityPhoton = null;
+                } else {
+                    document.getElementById('cavityStatus').innerHTML = "Fotón en tránsito. Rebotes acumulados: <strong>" + cavityPhoton.bounces + "</strong>";
+                }
+            }
+
+            cavityAnimId = requestAnimationFrame(updateCavity);
+        }
+
+        function startCavityAnim() {
+            if (!cavityAnimId) {
+                updateCavity();
+            }
+        }
+
+        function stopCavityAnim() {
+            if (cavityAnimId) {
+                cancelAnimationFrame(cavityAnimId);
+                cavityAnimId = null;
+            }
+        }
+
+        shootPhotonBtn.addEventListener('click', () => {
+            const startX = 5;
+            const startY = 105;
+            
+            // Ángulo de entrada sutil
+            const angle = -0.3 + Math.random() * 0.6;
+            const velocity = 5;
+            const vx = Math.cos(angle) * velocity;
+            const vy = Math.sin(angle) * velocity;
+
+            cavityPhoton = new Photon(startX, startY, vx, vy);
+        });
+
+        // --- SIMULADOR DE OSCILADORES PLANCK (TAB 6) ---
+        class AtomOscillator {
+            constructor(x, y, rowIdx) {
+                this.baseX = x;
+                this.baseY = y;
+                this.x = x;
+                this.y = y;
+                this.rowIdx = rowIdx;
+                this.color = "";
+            }
+
+            update(temp, time) {
+                const tNorm = (temp - 1000) / 9000;
+                // Amplitud de vibración: más caliente = más movimiento
+                const amp = 2.5 + tNorm * 16;
+                // Frecuencia de la oscilación en 2D
+                const freq = 0.06 + tNorm * 0.45;
+
+                const angle = time * freq * 2 * Math.PI + (this.rowIdx * 0.8);
+                this.x = this.baseX + Math.sin(angle) * amp;
+                this.y = this.baseY + Math.cos(angle * 1.25) * amp;
+
+                this.color = kelvinToRGB(temp).rgbStr;
+            }
+
+            draw(ctx) {
+                // Dibujar línea de resorte/unión a la base
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = 1.2;
+                ctx.moveTo(this.baseX, this.baseY);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+
+                // Dibujar núcleo del oscilador con glow
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function initOscillators() {
+            oscillators = [];
+            const w = oscillatorCanvas.width;
+            const h = oscillatorCanvas.height;
+
+            const rows = 4;
+            const cols = 5;
+            const dx = w / (cols + 1);
+            const dy = h / (rows + 1);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x = dx + c * dx;
+                    const y = dy + r * dy;
+                    oscillators.push(new AtomOscillator(x, y, r));
+                }
+            }
+        }
+
+        function updateOscillators() {
+            if (!oscCtx || oscillatorCanvas.width === 0) return;
+
+            oscCtx.clearRect(0, 0, oscillatorCanvas.width, oscillatorCanvas.height);
+            oscTime += 0.45;
+
+            // Fondo sutil de malla
+            oscCtx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+            oscCtx.lineWidth = 1;
+            for (let i = dx = 30; i < oscillatorCanvas.width; i += 30) {
+                oscCtx.beginPath();
+                oscCtx.moveTo(i, 0);
+                oscCtx.lineTo(i, oscillatorCanvas.height);
+                oscCtx.stroke();
+            }
+
+            oscillators.forEach(osc => {
+                osc.update(T, oscTime);
+                osc.draw(oscCtx);
+            });
+
+            oscAnimId = requestAnimationFrame(updateOscillators);
+        }
+
+        function startOscillatorAnim() {
+            if (!oscAnimId) {
+                initOscillators();
+                updateOscillators();
+            }
+        }
+
+        function stopOscillatorAnim() {
+            if (oscAnimId) {
+                cancelAnimationFrame(oscAnimId);
+                oscAnimId = null;
+            }
+        }
+
+        // ==========================================================================
+        // 9. CUESTIONARIO INTERACTIVO (QUIZ) LOGIC
+        // ==========================================================================
+        
+        function selectOption(qNum, optIdx, isCorrect) {
+            const questionCard = document.querySelector(`.quiz-question[data-q="${qNum}"]`);
+            const options = questionCard.querySelectorAll('.option-item');
+            const feedback = document.getElementById(`ans-${qNum}`);
+
+            // Desactivar clicks en otras opciones de esta pregunta
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+            });
+
+            quizAnswers[qNum] = isCorrect;
+
+            // Mostrar retroalimentación con colores neón
+            if (isCorrect) {
+                options[optIdx].classList.add('correct');
+                feedback.classList.add('correct');
+                feedback.innerHTML = "🎯 ¡Excelente respuesta! " + getFeedbackText(qNum, true);
+            } else {
+                options[optIdx].classList.add('incorrect');
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = "❌ Intentémoslo de nuevo. " + getFeedbackText(qNum, false);
+                
+                // Iluminar la correcta en verde discretamente
+                options.forEach(opt => {
+                    if (opt.getAttribute('onclick').includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            updateQuizProgress();
+        }
+
+        function getFeedbackText(qNum, isCorrect) {
+            const positive = [
+                "¡Correcto! Al calentar el cuerpo negro, el pico se corre a longitudes de onda menores (mayor frecuencia y energía, azul/UV).",
+                "¡Es correcto! Un emisor y absorbedor ideal se comportan de forma idéntica según la termodinámica de Kirchhoff.",
+                "¡Exacto! Stefan-Boltzmann funciona con la cuarta potencia (\(2^4 = 16\)). La energía crece exponencialmente.",
+                "¡Brillante! Las teorías clásicas fallaban catastróficamente al predecir radiación ultravioleta infinita.",
+                "¡Correcto! Max Planck fundó la física cuántica al proponer que la energía viene empacada en cuantos (fotones)."
+            ];
+
+            const explanation = [
+                "La Ley de Wien nos dice que la temperatura y la longitud de onda de emisión máxima son inversamente proporcionales: mayor calor = ondas más cortas.",
+                "La Ley de Kirchhoff indica que el emisor de calor ideal debe ser idéntico al absorbedor ideal. Por eso, al calentarse, brilla más que cualquier otro material.",
+                "Recuerda que la energía emitida aumenta proporcional a T⁴. Al duplicar la temperatura, calculas \(2 \times 2 \times 2 \times 2 = 16\) veces más potencia.",
+                "La física clásica (Rayleigh-Jeans) predecía que la radiación crecía indefinidamente al acortar la onda, lo cual contradecía los experimentos reales.",
+                "Planck propuso dividir la radiación en paquetes discretos de energía (\(E = hf\)), evitando matemáticamente que la energía tiendiese al infinito."
+            ];
+
+            return isCorrect ? positive[qNum - 1] : explanation[qNum - 1];
+        }
+
+        function updateQuizProgress() {
+            let correct = 0;
+            let answered = 0;
+
+            for (let q in quizAnswers) {
+                if (quizAnswers[q] !== null) {
+                    answered++;
+                    if (quizAnswers[q] === true) {
+                        correct++;
+                    }
+                }
+            }
+
+            // Actualizar marcador
+            document.getElementById('quizScore').innerText = correct;
+
+            const encourager = document.getElementById('quizEncouragement');
+            if (answered === 5) {
+                if (correct === 5) {
+                    encourager.innerHTML = "🥇 ¡Nivel Perfecto! Eres un <span class='badge-noble'>Físico Cuántico</span> consagrado. ¡Excelente trabajo! 🌟";
+                    encourager.style.color = "var(--neon-green)";
+                } else if (correct >= 3) {
+                    encourager.innerHTML = "👍 ¡Muy bien hecho! Eres un <span class='badge-noble' style='background:linear-gradient(135deg, #a3b2c6, #64748b)'>Científico Novato</span>. ¡Sigue repasando! 📚";
+                    encourager.style.color = "var(--neon-yellow)";
+                } else {
+                    encourager.innerHTML = "🎓 ¡Buen intento! Repasa las pestañas explicativas y vuelve a intentarlo para mejorar tu puntuación. 🕯️";
+                    encourager.style.color = "var(--neon-red)";
+                }
+            } else {
+                encourager.innerText = `Has contestado ${answered} de 5 preguntas.`;
+                encourager.style.color = "var(--text-secondary)";
+            }
+        }
+
+        function restartQuiz() {
+            quizAnswers = { 1: null, 2: null, 3: null, 4: null, 5: null };
+            document.getElementById('quizScore').innerText = "0";
+            document.getElementById('quizEncouragement').innerText = "Responde todas las preguntas para ver tu evaluación final.";
+            document.getElementById('quizEncouragement').style.color = "var(--text-secondary)";
+
+            document.querySelectorAll('.option-item').forEach(opt => {
+                opt.className = 'option-item';
+            });
+            document.querySelectorAll('.feedback-message').forEach(fb => {
+                fb.className = 'feedback-message';
+                fb.innerText = '';
+                fb.style.display = 'none';
+            });
+        }
+
+        // ==========================================================================
+        // 10. INICIALIZACIÓN DE CANVASES Y AL ARRANQUE
+        // ==========================================================================
+        
+        function resizeCanvases() {
+            // Wave canvas
+            waveCanvas.width = waveCanvas.parentElement.clientWidth;
+            waveCanvas.height = waveCanvas.parentElement.clientHeight;
+
+            // Graph canvas
+            graphCanvas.width = graphWrapper.clientWidth;
+            graphCanvas.height = graphWrapper.clientHeight;
+
+            // Cavity canvas
+            cavityCanvas.width = cavityCanvas.parentElement.clientWidth;
+            cavityCanvas.height = 210;
+
+            // Oscillator canvas
+            oscillatorCanvas.width = oscillatorCanvas.parentElement.clientWidth;
+            oscillatorCanvas.height = 210;
+
+            updateAll();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Dimensionamiento
+            resizeCanvases();
+            window.addEventListener('resize', resizeCanvases);
+
+            // Iniciar hilos de animación permanentes / por pestañas
+            animateWave();
+            drawCavityFrame();
+            initOscillators();
+
+            updateAll();
+        });
+    </script>
+</body>
+</html>
